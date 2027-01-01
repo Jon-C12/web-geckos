@@ -10,11 +10,10 @@ export const site = {
 };
 
 export const release = {
-  title: 'Stuck To The Wall',
-  details: '2026  /  5-track EP',
+  title: 'Stuck to the Wall',
+  details: '2026  /  7-track album',
   // PLACEHOLDER: final description to come.
-  description: 'The EP from The Geckos.',
-  // Paste the album link from Spotify (Share > Copy link), e.g.
-  // https://open.spotify.com/album/... It turns on the buttons and the player.
-  spotifyUrl: '',
+  description: 'The album from The Geckos, out now.',
+  // Album link from Spotify (Share > Copy link). Used by the buttons and the player.
+  spotifyUrl: 'https://open.spotify.com/album/6RVM95A0SntJdsk8xh56lW',
 };
