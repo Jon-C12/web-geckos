@@ -26,7 +26,7 @@ if [[ -n "$domain" ]]; then
 
   if [[ $(acm describe-certificate --certificate-arn "$cert" --query Certificate.Status) != ISSUED ]]; then
     zone=$(aws route53 list-hosted-zones-by-name --dns-name "$domain" --output text \
-      --query "HostedZones[?Name=='$domain.' && !Config.PrivateZone].Id | [0]")
+      --query "HostedZones[?Name=='$domain.' && Config.PrivateZone==\`false\`].Id | [0]")
     [[ "$zone" == /hostedzone/* ]] || { echo "No Route 53 hosted zone found for $domain." >&2; exit 1; }
 
     # The records that prove we own the domain take a few seconds to appear.
