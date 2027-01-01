@@ -3,13 +3,12 @@ export const site = {
   name: 'The Geckos',
   location: 'Athens, GA',
   established: 2025,
-  tagline:
-    'The Geckos are five friends who love each other (maybe?) and music. They were established in 2025, and released their first EP "Stuck to the Wall" in 2026.',
+  tagline: 'Five friends from Athens, Georgia.',
   // Shown in search results and link previews.
   description: 'The Geckos are a band from Athens, Georgia. Music, shows and booking.',
-  bio: 'The Geckos are five veryyyy best friends from Athens (Georgia). They love playing instruments and each other and dabble in arson and commit federal levels of tax fraud on a weekly basis.',
+  bio: 'The Geckos are five friends who love each other (maybe?) and music. They were established in 2025, and released their first EP "Stuck to the Wall" in 2026.',
   email: 'bandthegeckos@gmail.com',
-  instagram: 'bandthegeckos',
+  instagram: 'thegeckosband',
 };
 
 export const release = {
