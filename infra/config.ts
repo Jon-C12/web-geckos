@@ -3,9 +3,9 @@ export const config = {
   // everywhere else. deploy.yml must use the same region.
   region: 'us-east-2',
 
-  // Set this once the domain is bought in Route 53, e.g. 'example.com' (no www).
-  // While it is empty, the site uses its free cloudfront.net address.
-  domain: '',
+  // Registered in Route 53. No www; that redirects here. If this is empty, the
+  // site uses its free cloudfront.net address.
+  domain: 'thegeckosband.com',
 
   // Gets an email when a month's AWS spending passes the limit.
   alertEmail: 'bandthegeckos@gmail.com',
