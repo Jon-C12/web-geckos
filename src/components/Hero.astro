@@ -1,0 +1,51 @@
+---
+import { Image } from 'astro:assets';
+import band from '../assets/band.jpg';
+import { release, site } from '../data/site';
+
+const button = 'label border border-ink px-3.5 py-3.5 text-[13px] leading-[15px] uppercase lg:py-2.5';
+---
+
+<section class="bg-flame text-ink">
+  <div class="wrap pt-7 pb-9">
+    <div class="label flex justify-between text-[13px] leading-[15px]">
+      <p>{site.location}</p>
+      <p>EST. {site.established}</p>
+    </div>
+    <div class="mt-[22px] h-px bg-ink"></div>
+
+    <div class="mt-[22px] grid items-center gap-8 lg:grid-cols-[584fr_680fr]">
+      <div>
+        <h1 class="display text-[clamp(88px,28vw,123px)] leading-[0.967]">The<br />Geckos</h1>
+        <p class="mt-4 text-[17px] leading-[25px]">{site.tagline}</p>
+        <div class="mt-[22px] flex flex-wrap gap-2.5">
+          <a href="#shows" class:list={[button, 'bg-ink text-cream hover:bg-transparent hover:text-ink']}>
+            Upcoming shows ↓
+          </a>
+          <a
+            href={release.spotifyUrl || '#music'}
+            class:list={[button, 'hover:bg-ink hover:text-cream']}
+          >
+            Listen to the band {release.spotifyUrl ? '↗' : '↓'}
+          </a>
+        </div>
+      </div>
+
+      <figure>
+        <Image
+          src={band}
+          alt="The five members of The Geckos sitting against a weathered wall"
+          widths={[480, 680, 960, 1360, 2000]}
+          sizes="(min-width: 1440px) 680px, (min-width: 1024px) 50vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          class="aspect-[680/393] w-full object-cover"
+        />
+        <figcaption class="label mt-2 flex justify-between text-[11px] leading-[13px] uppercase">
+          <span>01 / {site.name}</span>
+          <span>{site.location}</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>

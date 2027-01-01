@@ -1,0 +1,14 @@
+---
+interface Props {
+  title: string;
+  label: string;
+  labelClass?: string;
+}
+
+const { title, label, labelClass } = Astro.props;
+---
+
+<div class="flex items-center justify-between gap-4">
+  <h2 class="display text-[clamp(40px,11vw,70px)] leading-[1.157] uppercase">{title}</h2>
+  <p class:list={['label text-[14px] leading-4 uppercase max-sm:hidden', labelClass]}>{label}</p>
+</div>

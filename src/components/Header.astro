@@ -1,0 +1,27 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/gecko-logo.png';
+import { site } from '../data/site';
+---
+
+<header class="bg-ink">
+  <div class="wrap flex h-[67px] items-center justify-between">
+    <a href="/" class="flex items-center gap-2">
+      <span class="display text-[23px] leading-[27px] uppercase">{site.name}</span>
+      <Image
+        src={logo}
+        alt=""
+        width={57}
+        height={39}
+        densities={[1, 2, 3]}
+        loading="eager"
+        class="-mt-1.5 max-[359px]:hidden"
+      />
+    </a>
+    <nav aria-label="Main" class="label flex gap-3 text-[13px] leading-[15px] uppercase sm:gap-8">
+      <a href="#shows" class="py-3 hover:text-flame">Shows</a>
+      <a href="#music" class="py-3 hover:text-flame">Music</a>
+      <a href="#about" class="py-3 hover:text-flame">About</a>
+    </nav>
+  </div>
+</header>
