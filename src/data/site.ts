@@ -9,7 +9,7 @@ export const site = {
   description: 'The Geckos are a band from Athens, Georgia. Music, shows and booking.',
   bio: 'The Geckos are five veryyyy best friends from Athens (Georgia). They love playing instruments and each other and dabble in arson and commit federal levels of tax fraud on a weekly basis.',
   email: 'bandthegeckos@gmail.com',
-  instagram: 'bandthegeckos',
+  instagram: 'thegeckosband',
 };
 
 export const release = {
