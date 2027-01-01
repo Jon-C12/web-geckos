@@ -1,0 +1,15 @@
+---
+import Header from '../components/Header.astro';
+import { site } from '../data/site';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title={`Page not found | ${site.name}`} description={site.description}>
+  <Header />
+  <main class="wrap py-24">
+    <h1 class="display text-[clamp(40px,11vw,70px)] leading-[1.157] uppercase">Page not found</h1>
+    <a href="/" class="label mt-6 inline-block border border-cream px-3.5 py-3.5 text-[13px] leading-[15px] uppercase hover:bg-cream hover:text-ink">
+      Back to the band
+    </a>
+  </main>
+</Layout>
