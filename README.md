@@ -22,5 +22,5 @@ npm install
 ## Editing content
 
 - **Shows:** `src/data/shows.ts`. Past shows hide themselves the day after.
-- **Tagline, bio, email, EP details and Spotify link:** `src/data/site.ts`. Adding the Spotify link turns on the buttons and player.
+- **Tagline, bio, email, album details and Spotify link:** `src/data/site.ts`. The Spotify link runs the buttons and player.
 - **Photos and logo:** `src/assets/`
