@@ -5,8 +5,7 @@
   "scripts": {
     "test": "tsc && node --import tsx --test test/*.test.ts",
     "bootstrap": "cdk bootstrap",
-    "diff": "cdk diff",
-    "deploy": "cdk deploy"
+    "deploy": "bash deploy.sh"
   },
   "dependencies": {
     "aws-cdk-lib": "^2.280.1",

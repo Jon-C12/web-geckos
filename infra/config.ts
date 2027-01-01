@@ -1,4 +1,8 @@
 export const config = {
+  // The account's home region. New-style AWS accounts block most services
+  // everywhere else. deploy.yml must use the same region.
+  region: 'us-east-2',
+
   // Set this once the domain is bought in Route 53, e.g. 'example.com' (no www).
   // While it is empty, the site uses its free cloudfront.net address.
   domain: '',
