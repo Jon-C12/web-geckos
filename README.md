@@ -18,3 +18,9 @@ npm install
 | `npm run dev` | Local dev server at http://localhost:4321 |
 | `npm run build` | Type-check and build the static site to `dist/` |
 | `npm run preview` | Serve the built site locally |
+
+## Editing content
+
+- **Shows:** `src/data/shows.ts`. Past shows hide themselves the day after.
+- **Tagline, bio, email, EP details and Spotify link:** `src/data/site.ts`. Adding the Spotify link turns on the buttons and player.
+- **Photos and logo:** `src/assets/`

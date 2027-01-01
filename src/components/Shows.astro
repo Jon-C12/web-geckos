@@ -1,0 +1,71 @@
+---
+import { shows } from '../data/shows';
+import SectionHeading from './SectionHeading.astro';
+
+const sorted = [...shows].sort((a, b) => a.date.localeCompare(b.date));
+
+function formatDate(date: string) {
+  const day = new Date(`${date}T00:00:00Z`);
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    day.toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
+  return `${part({ weekday: 'short' })} / ${part({ month: 'short' })} ${part({ day: '2-digit' })}`;
+}
+---
+
+<section id="shows" class="bg-ink">
+  <div class="wrap pt-12 pb-14">
+    <SectionHeading title="Upcoming shows" label="01 / Live" labelClass="text-flame" />
+
+    <div id="show-list" class="mt-[15px]" hidden={sorted.length === 0}>
+      <ul class="border-t border-rule">
+        {
+          sorted.map((show) => (
+            <li
+              data-date={show.date}
+              class="grid grid-cols-[1fr_auto] items-center gap-x-[23px] gap-y-1 border-b border-rule py-[18px] md:grid-cols-[130px_1fr_150px_60px] lg:grid-cols-[173px_1fr_206px_117px]"
+            >
+              <time datetime={show.date} class="label text-[15px] leading-[17px] text-flame uppercase">
+                {formatDate(show.date)}
+              </time>
+              <h3 class="display text-[32px] leading-9 max-md:col-span-2 max-md:row-start-2">
+                {show.ticketUrl ? (
+                  <a href={show.ticketUrl} class="hover:text-flame" aria-label={`Tickets: ${show.venue}`}>
+                    {show.venue} ↗
+                  </a>
+                ) : (
+                  show.venue
+                )}
+              </h3>
+              <p class="text-[14px] leading-4 text-sand max-md:col-span-2 max-md:row-start-3">{show.city}</p>
+              <p class="label text-[13px] leading-[15px] max-md:col-start-2 max-md:row-start-1">{show.time}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="label mt-[15px] text-[11px] leading-[13px] text-sand uppercase">All times local</p>
+    </div>
+
+    <p id="no-shows" class="mt-[15px] border-y border-rule py-6 text-sand" hidden={sorted.length > 0}>
+      No shows on the calendar right now. Check back soon.
+    </p>
+  </div>
+</section>
+
+<script>
+  // The site is static, so hide past shows in the visitor's browser.
+  const now = new Date();
+  const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('-');
+
+  const rows = [...document.querySelectorAll<HTMLElement>('#show-list [data-date]')];
+  const past = rows.filter((row) => row.dataset.date! < today);
+  past.forEach((row) => row.remove());
+
+  if (past.length === rows.length) {
+    document.getElementById('show-list')!.hidden = true;
+    document.getElementById('no-shows')!.hidden = false;
+  }
+</script>

@@ -1,1 +1,58 @@
 @import "tailwindcss";
+
+@theme {
+  --color-flame: #ff4f34;
+  --color-ink: #191816;
+  --color-cream: #f2ebda;
+  --color-sand: #bab2a3;
+  --color-rule: #675e52;
+  --color-smoke: #555047;
+
+  --font-display: "Anton", Impact, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  --tracking-display: -0.011em;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 20px;
+
+  @media (width >= 48rem) {
+    padding-inline: 40px;
+  }
+
+  @media (width >= 64rem) {
+    padding-inline: 72px;
+  }
+}
+
+@utility display {
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-display);
+}
+
+@utility label {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
