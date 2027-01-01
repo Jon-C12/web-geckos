@@ -1,0 +1,33 @@
+# Security fixes only. A limit of 0 turns off routine version updates; security
+# pull requests still open, grouped into one per folder.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      site-security:
+        applies-to: security-updates
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /infra
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      infra-security:
+        applies-to: security-updates
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      actions-security:
+        applies-to: security-updates
+        patterns: ['*']
