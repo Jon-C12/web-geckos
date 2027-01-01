@@ -1,12 +1,14 @@
 # AWS setup
 
-Creates everything the site needs in AWS: a private S3 bucket, CloudFront with a firewall, a $1 budget alert, and a role that lets GitHub publish from `main` without stored keys. With a domain set, it also adds the HTTPS certificate and DNS records.
+Creates everything the site needs in AWS: a private S3 bucket, CloudFront, a $1 budget alert, and a role that lets GitHub publish from `main` without stored keys. With a domain set, it also adds the HTTPS certificate and DNS records.
+
+New-style AWS accounts (with projects and a spend limit) only allow most services in one home region, `us-east-2` for US accounts. Everything is deployed from there. Don't activate "advanced features" to get around this: it can't be undone and removes the spend limit.
 
 ## First launch
 
-You need an AWS account on the **Paid** plan, with MFA turned on.
+You need an AWS account on the **Paid** plan.
 
-1. Sign in to AWS, switch the region to **US East (N. Virginia)**, and open **CloudShell** (the `>_` icon in the top bar). Run:
+1. Sign in to AWS and open **CloudShell** (the `>_` icon in the top bar). Run:
 
    ```sh
    git clone https://github.com/Jon-C12/web-geckos.git
@@ -18,7 +20,7 @@ You need an AWS account on the **Paid** plan, with MFA turned on.
 
    Type `y` when asked to approve the changes. At the end it prints four values.
 
-2. **Do this right away:** in the AWS console, open **CloudFront**, choose the new distribution, and switch its pricing plan to **Free** ($0/month). Until then the firewall is billed separately, at about $8 a month, charged by the hour.
+2. In the AWS console, open **CloudFront**, choose the new distribution, and switch its pricing plan to **Free** ($0/month). This attaches a firewall and means no overage charges.
 
 3. In GitHub, open **Settings > Secrets and variables > Actions > Variables** and add:
 
@@ -41,8 +43,10 @@ You need an AWS account on the **Paid** plan, with MFA turned on.
    cd infra && npm ci && npm run deploy
    ```
 
+   This requests the HTTPS certificate and waits for AWS to approve it.
+
 4. In CloudFront, open **Manage plan** for the distribution and attach the domain's hosted zone, so DNS is covered too.
 
 ## Changing things later
 
-Merging to `main` publishes the website, but not changes in this folder. For those, repeat step 3 above. `npm run diff` shows what would change first, and `npm test` checks the setup still fits CloudFront's Free plan.
+Merging to `main` publishes the website, but not changes in this folder. For those, repeat step 3 above. It lists permission changes for approval first. `npm test` checks the setup still fits CloudFront's Free plan.

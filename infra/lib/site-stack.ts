@@ -7,11 +7,14 @@ import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import * as route53 from 'aws-cdk-lib/aws-route53';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as targets from 'aws-cdk-lib/aws-route53-targets';
-import * as wafv2 from 'aws-cdk-lib/aws-wafv2';
 import type { Construct } from 'constructs';
 
 export interface SiteStackProps extends StackProps {
   domain: string;
+  /** us-east-1 certificate covering the domain and www. Required with a domain. */
+  certificateArn?: string;
+  /** Firewall that CloudFront's Free plan attached, if any. */
+  webAclArn?: string;
   alertEmail: string;
   monthlyBudgetUsd: number;
   githubSubject: string;
@@ -20,8 +23,8 @@ export interface SiteStackProps extends StackProps {
 const GITHUB_ISSUER = 'token.actions.githubusercontent.com';
 
 // Everything on the distribution must stay within CloudFront's Free plan:
-// AWS-managed cache and header policies only, at most 5 firewall rules, and a
-// firewall attached at all times.
+// AWS-managed cache and header policies only. Switching to that plan attaches a
+// firewall, which must stay attached, so deploy.sh passes it back in here.
 export class SiteStack extends Stack {
   constructor(scope: Construct, id: string, props: SiteStackProps) {
     super(scope, id, props);
@@ -33,24 +36,23 @@ export class SiteStack extends Stack {
       removalPolicy: RemovalPolicy.RETAIN,
     });
 
+    if (props.domain && !props.certificateArn) {
+      throw new Error('A domain needs a certificate. Deploy with `npm run deploy`.');
+    }
     const zone = props.domain
       ? route53.HostedZone.fromLookup(this, 'Zone', { domainName: props.domain })
       : undefined;
     const domainNames = zone ? [props.domain, `www.${props.domain}`] : undefined;
 
     const distribution = new cloudfront.Distribution(this, 'Distribution', {
-      comment: 'The Geckos website',
+      comment: 'The Geckos website', // deploy.sh finds the distribution by this
       defaultRootObject: 'index.html',
       domainNames,
       certificate: zone
-        ? new acm.Certificate(this, 'Certificate', {
-            domainName: props.domain,
-            subjectAlternativeNames: [`www.${props.domain}`],
-            validation: acm.CertificateValidation.fromDns(zone),
-          })
+        ? acm.Certificate.fromCertificateArn(this, 'Certificate', props.certificateArn!)
         : undefined,
       httpVersion: cloudfront.HttpVersion.HTTP2_AND_3,
-      webAclId: this.firewall().attrArn,
+      webAclId: props.webAclArn,
       defaultBehavior: {
         origin: origins.S3BucketOrigin.withOriginAccessControl(bucket),
         viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
@@ -97,32 +99,6 @@ export class SiteStack extends Stack {
     new CfnOutput(this, 'AwsRoleArn', { value: deployRole.roleArn });
     new CfnOutput(this, 'SiteBucketName', { value: bucket.bucketName });
     new CfnOutput(this, 'CloudfrontDistributionId', { value: distribution.distributionId });
-  }
-
-  private firewall() {
-    const metrics = (metricName: string) => ({
-      cloudWatchMetricsEnabled: true,
-      sampledRequestsEnabled: true,
-      metricName,
-    });
-    const managedRules = [
-      'AWSManagedRulesAmazonIpReputationList',
-      'AWSManagedRulesCommonRuleSet',
-      'AWSManagedRulesKnownBadInputsRuleSet',
-    ];
-
-    return new wafv2.CfnWebACL(this, 'Firewall', {
-      scope: 'CLOUDFRONT',
-      defaultAction: { allow: {} },
-      visibilityConfig: metrics('GeckosFirewall'),
-      rules: managedRules.map((name, priority) => ({
-        name,
-        priority,
-        overrideAction: { none: {} },
-        statement: { managedRuleGroupStatement: { vendorName: 'AWS', name } },
-        visibilityConfig: metrics(name),
-      })),
-    });
   }
 
   private wwwRedirect(domain: string) {

@@ -1,20 +1,25 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { App } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { config } from '../config.ts';
 import { SiteStack } from '../lib/site-stack.ts';
 
-const synth = (domain: string) =>
+const synth = (domain: string, certificateArn?: string, webAclArn?: string) =>
   Template.fromStack(
     new SiteStack(new App(), 'Test', {
       ...config,
       domain,
-      env: { account: '123456789012', region: 'us-east-1' },
+      certificateArn,
+      webAclArn,
+      env: { account: '123456789012', region: config.region },
     }),
   );
 const plain = synth('');
-const withDomain = synth('example.com');
+const CERT = 'arn:aws:acm:us-east-1:123456789012:certificate/test';
+const ACL = 'arn:aws:wafv2:us-east-1:123456789012:global/webacl/test/1';
+const withDomain = synth('example.com', CERT, ACL);
 
 test('the bucket is private', () => {
   plain.hasResourceProperties('AWS::S3::Bucket', {
@@ -48,23 +53,36 @@ test('only the main branch of this repository can deploy', () => {
 
 test('the distribution fits the CloudFront Free plan', () => {
   for (const template of [plain, withDomain]) {
-    template.hasResourceProperties('AWS::CloudFront::Distribution', {
-      DistributionConfig: { WebACLId: Match.anyValue() },
-    });
     template.resourceCountIs('AWS::CloudFront::CachePolicy', 0);
     template.resourceCountIs('AWS::CloudFront::ResponseHeadersPolicy', 0);
     template.resourceCountIs('AWS::CloudFront::OriginRequestPolicy', 0);
-    const [acl] = Object.values(template.findResources('AWS::WAFv2::WebACL'));
-    assert.ok(acl.Properties.Rules.length <= 5);
   }
 });
 
+test('a deploy keeps the firewall the Free plan attached', () => {
+  withDomain.hasResourceProperties('AWS::CloudFront::Distribution', {
+    DistributionConfig: { WebACLId: ACL },
+  });
+});
+
+test('everything can be created from the home region', () => {
+  for (const template of [plain, withDomain]) {
+    template.resourceCountIs('AWS::WAFv2::WebACL', 0);
+    template.resourceCountIs('AWS::CertificateManager::Certificate', 0);
+  }
+  const workflow = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  assert.match(workflow, new RegExp(`aws-region: ${config.region}\\n`));
+});
+
 test('the domain is only set up when configured', () => {
-  plain.resourceCountIs('AWS::CertificateManager::Certificate', 0);
+  assert.throws(() => synth('example.com'), /needs a certificate/);
   plain.resourceCountIs('AWS::Route53::RecordSet', 0);
   withDomain.resourceCountIs('AWS::Route53::RecordSet', 4);
   withDomain.hasResourceProperties('AWS::CloudFront::Distribution', {
-    DistributionConfig: { Aliases: ['example.com', 'www.example.com'] },
+    DistributionConfig: {
+      Aliases: ['example.com', 'www.example.com'],
+      ViewerCertificate: Match.objectLike({ AcmCertificateArn: CERT }),
+    },
   });
 });
 
