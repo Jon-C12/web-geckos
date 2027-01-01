@@ -17,7 +17,14 @@ const button = 'label border border-ink px-3.5 py-3.5 text-[13px] leading-[15px]
     <div class="mt-[22px] grid items-center gap-8 lg:grid-cols-[584fr_680fr]">
       <div>
         <h1 class="display text-[clamp(88px,28vw,123px)] leading-[0.967]">The<br />Geckos</h1>
-        <p class="mt-4 text-[17px] leading-[25px]">{site.tagline}</p>
+        <p class="mt-4 max-w-[520px] text-[17px] leading-[25px]">{site.tagline}</p>
+        <a
+          href={`https://www.instagram.com/${site.instagram}/`}
+          class="label mt-3 inline-block text-[13px] leading-[15px] underline underline-offset-4 hover:no-underline"
+          aria-label={`Instagram: @${site.instagram}`}
+        >
+          @{site.instagram} ↗
+        </a>
         <div class="mt-[22px] flex flex-wrap gap-2.5">
           <a href="#shows" class:list={[button, 'bg-ink text-cream hover:bg-transparent hover:text-ink']}>
             Upcoming shows ↓
