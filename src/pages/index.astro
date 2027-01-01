@@ -9,7 +9,7 @@ import { site } from '../data/site';
 import Layout from '../layouts/Layout.astro';
 ---
 
-<Layout title={`${site.name} | ${site.location}`} description={`${site.tagline} Shows, music and booking.`}>
+<Layout title={`${site.name} | ${site.location}`} description={site.description}>
   <Header />
   <main>
     <Hero />

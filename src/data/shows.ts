@@ -7,9 +7,6 @@ export interface Show {
   ticketUrl?: string;
 }
 
-// PLACEHOLDERS: replace with real shows before launch. Any order is fine.
-export const shows: Show[] = [
-  { date: '2027-01-22', venue: 'Venue TBA', city: 'City TBA', time: '8 PM' },
-  { date: '2027-02-13', venue: 'Venue TBA', city: 'City TBA', time: '7 PM' },
-  { date: '2027-03-05', venue: 'Venue TBA', city: 'City TBA', time: '8 PM' },
-];
+// While this list is empty, the page says "Coming soon". Add shows like this:
+// { date: '2027-03-05', venue: 'Venue name', city: 'Athens, GA', time: '8 PM', ticketUrl: 'https://...' },
+export const shows: Show[] = [];
